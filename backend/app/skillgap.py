@@ -17,6 +17,71 @@ from sqlalchemy.orm import Session
 
 from app.models import Article, MetricSnapshot, TechScore, Technology, TechnologyAlias
 
+# Tags that indicate a beginner-friendly tutorial
+BEGINNER_TAGS = {"beginner", "beginners", "tutorial", "learning", "basics", "introduction", "101", "getting-started", "getting started"}
+
+# Fallback links for the most recommended technologies
+OFFICIAL_DOCS = {
+    "python": "https://docs.python.org/3/tutorial/",
+    "javascript": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "typescript": "https://www.typescriptlang.org/docs/",
+    "react": "https://react.dev/learn",
+    "vue": "https://vuejs.org/guide/introduction.html",
+    "angular": "https://angular.io/start",
+    "svelte": "https://svelte.dev/tutorial/basics",
+    "nodejs": "https://nodejs.org/en/learn",
+    "fastapi": "https://fastapi.tiangolo.com/tutorial/",
+    "django": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+    "flask": "https://flask.palletsprojects.com/en/stable/tutorial/",
+    "numpy": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "pandas": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/",
+    "pytorch": "https://pytorch.org/tutorials/beginner/basics/intro.html",
+    "tensorflow": "https://www.tensorflow.org/tutorials",
+    "rust": "https://doc.rust-lang.org/book/",
+    "go": "https://go.dev/learn/",
+    "java": "https://docs.oracle.com/javase/tutorial/",
+    "csharp": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+    "ruby": "https://www.ruby-lang.org/en/documentation/quickstart/",
+    "php": "https://www.php.net/manual/en/getting-started.php",
+    "swift": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/",
+    "kotlin": "https://kotlinlang.org/docs/home.html",
+    "docker": "https://docs.docker.com/get-started/",
+    "kubernetes": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "aws": "https://docs.aws.amazon.com/gettingstarted/latest/awsgsg-intro.html",
+    "git": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
+    "linux": "https://linuxjourney.com/",
+    "sql": "https://www.w3schools.com/sql/sql_intro.asp",
+    "graphql": "https://graphql.org/learn/",
+    "redis": "https://redis.io/docs/latest/get-started/",
+    "mongodb": "https://www.mongodb.com/docs/manual/tutorial/",
+    "postgresql": "https://www.postgresql.org/docs/current/tutorial.html",
+    "mysql": "https://dev.mysql.com/doc/mysql-getting-started/en/",
+    "nextjs": "https://nextjs.org/learn",
+    "tailwindcss": "https://tailwindcss.com/docs/installation",
+    "bootstrap": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+    "express": "https://expressjs.com/en/starter/installing.html",
+    "spring-boot": "https://spring.io/guides/gs/spring-boot",
+    "laravel": "https://laravel.com/docs/11.x/installation",
+    "rails": "https://guides.rubyonrails.org/getting_started.html",
+    "dotnet": "https://learn.microsoft.com/en-us/dotnet/core/tutorials/",
+    "flutter": "https://docs.flutter.dev/get-started/install",
+    "react-native": "https://reactnative.dev/docs/environment-setup",
+    "electron": "https://www.electronjs.org/docs/latest/tutorial/quick-start",
+    "streamlit": "https://docs.streamlit.io/get-started",
+    "gradio": "https://www.gradio.app/guides/quickstart",
+    "jupyter": "https://jupyter.org/documentation",
+    "scikit-learn": "https://scikit-learn.org/stable/tutorial/basic/tutorial.html",
+    "xgboost": "https://xgboost.readthedocs.io/en/stable/tutorials/index.html",
+    "opencv": "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html",
+    "matplotlib": "https://matplotlib.org/stable/tutorials/introductory/usage.html",
+    "seaborn": "https://seaborn.pydata.org/tutorial/introduction.html",
+    "plotly": "https://plotly.com/python/getting-started/",
+    "threejs": "https://threejs.org/docs/#manual/en/introduction/Creating-a-scene",
+    "huggingface": "https://huggingface.co/learn",
+    "langchain": "https://python.langchain.com/docs/get_started/introduction",
+    "openai": "https://platform.openai.com/docs/quickstart",
+}
+
 W_DEMAND, W_MOMENTUM, W_FIT = 0.55, 0.25, 0.20
 GROWTH_CAP = 0.5
 TOP_N = 10
@@ -43,14 +108,34 @@ def cooccurrence(db: Session, days: int = 60) -> dict[int, Counter]:
 
 
 def _starters(db: Session, tech_ids: list[int]) -> dict[int, list[dict]]:
-    """Top 2 recent dev.to articles per technology, fetched for all technologies in one query."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    """Top 2 recent dev.to articles per technology, prioritizing beginner tutorials."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=60)
     out: dict[int, list[dict]] = {i: [] for i in tech_ids}
-    rows = db.scalars(select(Article).where(Article.source == "devto", Article.technology_id.in_(tech_ids),
-                                            Article.published_at >= cutoff).order_by(Article.score.desc()))
+    
+    rows = db.execute(
+        select(Article).where(
+            Article.source == "devto", 
+            Article.technology_id.in_(tech_ids),
+            Article.published_at >= cutoff
+        ).order_by(Article.score.desc())
+    ).scalars().all()
+
+    # Helper to check if an article is beginner-friendly
+    def is_beginner(article):
+        tags = {t.lower() for t in (article.tags or []) if isinstance(t, str)}
+        return bool(tags & BEGINNER_TAGS)
+
+    # Group by tech_id and sort
+    from collections import defaultdict
+    grouped = defaultdict(list)
     for a in rows:
-        if len(out[a.technology_id]) < 2:
-            out[a.technology_id].append({"title": a.title, "url": a.url})
+        grouped[a.technology_id].append(a)
+
+    for tech_id, articles in grouped.items():
+        # Sort: beginner tutorials first (False < True), then by score descending
+        articles.sort(key=lambda a: (not is_beginner(a), -a.score))
+        out[tech_id] = [{"title": a.title, "url": a.url} for a in articles[:2]]
+        
     return out
 
 
@@ -113,5 +198,18 @@ def analyze(db: Session, known: dict[int, dict], category: str | None = None, li
     recs = recs[:limit]
     starters = _starters(db, [r["_id"] for r in recs]) if recs else {}
     for r in recs:
-        r["starters"] = starters[r.pop("_id")]
+        tech_id = r.pop("_id")
+        starters_list = starters.get(tech_id, [])
+        
+        # Fallback: If no articles found, link to official documentation
+        if not starters_list:
+            official_url = OFFICIAL_DOCS.get(r["slug"])
+            if official_url:
+                starters_list.append({
+                    "title": f"Official {r['name']} Documentation",
+                    "url": official_url
+                })
+                
+        r["starters"] = starters_list
+        
     return {"known": known_out, "coverage": coverage, "recommendations": recs, "note": None}
