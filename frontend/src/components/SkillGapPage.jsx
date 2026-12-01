@@ -89,8 +89,23 @@ export default function SkillGapPage({ technologies }) {
       {d && (
         <div className="mt-8">
           <p className="mb-5 border-[3px] border-ink bg-sun p-4 text-lg font-bold shadow-brut-sm">
-            You know {d.known.length} tracked {d.known.length === 1 ? 'technology' : 'technologies'}, and {d.coverage.known_in_top10} of the top 10 by DevIntel Score.
-            {d.github && ` We scanned ${d.github.repos_scanned} public repositories of @${d.github.username}.`}
+            {d.known.length === 0 && d.unrecognized?.length > 0 ? (
+              <>
+                We found <b>{d.unrecognized.join(', ')}</b> in your repos, but {d.unrecognized.length === 1 ? 'it isn' : 'they aren'}'t in our top tracked technologies yet. 
+                {d.github && ` We scanned ${d.github.repos_scanned} public repositories of @${d.github.username}.`} 
+                Here's what to learn next based on market demand:
+              </>
+            ) : d.known.length === 0 ? (
+              <>
+                We scanned {d.github?.repos_scanned || 0} repos but didn't find any technologies we track yet. 
+                Here are the top technologies in the market right now:
+              </>
+            ) : (
+              <>
+                You know {d.known.length} tracked {d.known.length === 1 ? 'technology' : 'technologies'}, and {d.coverage.known_in_top10} of the top 10 by DevIntel Score.
+                {d.github && ` We scanned ${d.github.repos_scanned} public repositories of @${d.github.username}.`}
+              </>
+            )}
           </p>
 
           {d.known.length > 0 && (
