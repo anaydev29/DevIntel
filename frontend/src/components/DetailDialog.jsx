@@ -188,13 +188,6 @@ export default function DetailDialog({ slug, onClose }) {
           Open full page →
         </a>
         {tech && <WatchButton slug={tech.slug} />}
-        <button
-          type="button"
-          onClick={shut}
-          className="press ml-auto cursor-pointer border-[3px] border-ink bg-white px-4 py-1.5 font-bold shadow-brut-sm hover:bg-lilac"
-        >
-          Close
-        </button>
       </footer>
     </dialog>
   )
