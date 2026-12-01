@@ -8,6 +8,7 @@ from app.database import get_db
 from app.models import ScoreComponent, TechScore, Technology
 from app.backtest import HORIZONS, run_backtest
 from app.schemas import BacktestOut, BreakdownOut, BreakdownTech, ComponentOut, RankingItem
+from app.analysis import SCORE_WEIGHTS  
 
 router = APIRouter(prefix="/rankings", tags=["rankings"])
 
@@ -77,3 +78,21 @@ def backtest(request: Request, horizon: int = Query(14), db: Session = Depends(g
     if horizon not in HORIZONS:
         raise HTTPException(422, f"horizon must be one of {HORIZONS}")
     return run_backtest(db, horizon)
+
+WEIGHT_LABELS = {
+    "stackoverflow.questions_30d": "Stack Overflow questions, 30 days",
+    "hiring.share_pct": "Hacker News job posts (hiring)",
+    "github.repo_count": "GitHub repositories",
+    "github.top_stars": "Stars on top repositories",
+    "wikipedia.views_30d": "Wikipedia page views, 30 days",
+    "hackernews.stories_30d": "Hacker News stories, 30 days",
+    "stackoverflow.total_questions": "Stack Overflow, all time",
+    "hackernews.points_30d": "Hacker News points, 30 days",
+}
+
+@router.get("/weights")
+@cached() 
+def score_weights():
+    """The live scorer weights, so the homepage never drifts from analysis.py."""
+    return [{"metric": m, "label": WEIGHT_LABELS.get(m, m), "weight": round(w * 100)}
+            for m, w in SCORE_WEIGHTS.items()]

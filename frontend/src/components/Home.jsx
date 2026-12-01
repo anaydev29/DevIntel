@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from '../lib/router'
 import { growthText } from '../lib/format'
 import SceneFallback from './SceneFallback'
@@ -12,16 +12,30 @@ class SceneBoundary extends Component {
   render() { return this.state.failed ? <SceneFallback /> : this.props.children }
 }
 
-// These weights are documented at the top of backend/app/analysis.py; keep both in sync.
-const WEIGHTS = [
-  ['Stack Overflow questions, 30 days', 25, 'bg-sky'],
-  ['Hacker News job posts', 20, 'bg-hot'],
-  ['GitHub repositories', 15, 'bg-sun'],
-  ['Stars on top repositories', 15, 'bg-mint'],
-  ['Hacker News stories', 10, 'bg-lilac'],
-  ['Stack Overflow, all time', 10, 'bg-white'],
-  ['Hacker News points', 5, 'bg-ink'],
+// Fallback weights = exact copy of SCORE_WEIGHTS in backend/app/analysis.py (sums to 100).
+// Used only if /rankings/weights can't be reached, so the homepage never breaks.
+const FALLBACK_WEIGHTS = [
+  ['Stack Overflow questions, 30 days', 22, 'bg-sky'],
+  ['Hacker News job posts (hiring)',    18, 'bg-hot'],
+  ['GitHub repositories',               13, 'bg-sun'],
+  ['Stars on top repositories',         13, 'bg-mint'],
+  ['Wikipedia page views, 30 days',     12, 'bg-lime'],
+  ['Hacker News stories, 30 days',       9, 'bg-lilac'],
+  ['Stack Overflow, all time',           8, 'bg-white'],
+  ['Hacker News points, 30 days',        5, 'bg-ink'],
 ]
+
+// Color per metric key, so live weights from the API get the same colors as the fallback.
+const WEIGHT_COLORS = {
+  'stackoverflow.questions_30d': 'bg-sky',
+  'hiring.share_pct': 'bg-hot',
+  'github.repo_count': 'bg-sun',
+  'github.top_stars': 'bg-mint',
+  'wikipedia.views_30d': 'bg-lime',
+  'hackernews.stories_30d': 'bg-lilac',
+  'stackoverflow.total_questions': 'bg-white',
+  'hackernews.points_30d': 'bg-ink',
+}
 
 const TILES = [
   ['/rankings', '01', 'Rankings', 'Every technology scored from 0 to 100, with 30-day growth, filters and sorting.', 'bg-sun', 'Open rankings'],
@@ -62,6 +76,19 @@ export default function Home({ data, onSelect }) {
   const emerging = data?.emerging ?? []
   const top = items.slice(0, 5)
   const tickerItems = items.slice(0, 14)
+
+  // Live weights from the scorer (single source of truth). Fallback keeps the page safe.
+  const [weights, setWeights] = useState(FALLBACK_WEIGHTS)
+  useEffect(() => {
+    fetch('/rankings/weights')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((list) => {
+        if (Array.isArray(list) && list.length) {
+          setWeights(list.map((x) => [x.label, x.weight, WEIGHT_COLORS[x.metric] || 'bg-white']))
+        }
+      })
+      .catch(() => {})  // keep FALLBACK_WEIGHTS on any error
+  }, [])
 
   return (
     <>
@@ -179,13 +206,13 @@ export default function Home({ data, onSelect }) {
             <p>A technology is &quot;Taking off&quot; only if its score is at least 20, 30-day growth is 15% or more, at least two of three sources agree, and it is in the top 20% by growth.</p>
           </article>
         </div>
-        <div className="di-wbar" role="img" aria-label={`Score weights: ${WEIGHTS.map(([n, w]) => `${n} ${w} percent`).join(', ')}`}>
-          {WEIGHTS.map(([name, w, color]) => (
+        <div className="di-wbar" role="img" aria-label={`Score weights: ${weights.map(([n, w]) => `${n} ${w} percent`).join(', ')}`}>
+          {weights.map(([name, w, color]) => (
             <div key={name} className={`di-wseg ${color}`} style={{ flexBasis: `${w}%` }}>{w}%</div>
           ))}
         </div>
         <ul className="di-legend">
-          {WEIGHTS.map(([name, w, color]) => (
+          {weights.map(([name, w, color]) => (
             <li key={name}><span className={`di-swatch ${color}`} />{name}</li>
           ))}
         </ul>
