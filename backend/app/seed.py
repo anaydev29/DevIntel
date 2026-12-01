@@ -95,9 +95,9 @@ CATALOG = [
     ("vscode", "VS Code", "tool", "vscode", "visual-studio-code", ["visual studio code", "vs code"]),
     ("neovim", "Neovim", "tool", "neovim", "neovim", ["nvim"]),
     ("postman", "Postman", "tool", "postman", "postman", []),
-    ("c", "C", "Language", "c", "c", ["c-language", "c-programming"]),
-    ("shell", "Shell", "Language", "shell", "shell", ["bash", "zsh", "sh", "shell-script"]),
-    ("html-css", "HTML/CSS", "Language", "html", "html", ["html", "css", "html5", "css3"]),
+    ("c", "C", "language", "c", "c", ["c-language", "c-programming"]),
+    ("shell", "Shell", "language", "shell", "shell", ["bash", "zsh", "sh", "shell-script"]),
+    ("html-css", "HTML/CSS", "language", "html", "html", ["html", "css", "html5", "css3"]),
 ]
 
 

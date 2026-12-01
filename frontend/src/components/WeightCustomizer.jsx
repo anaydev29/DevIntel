@@ -78,7 +78,7 @@ export default function WeightCustomizer({
                   style={{ flexBasis: `${pct}%`, flexGrow: pct }}
                   title={`${sig.name}: ${pct}%`}
                 >
-                  {pct >= 6 ? `${pct}%` : ''}
+                  {pct >= 4 ? `${pct}%` : ''}
                 </div>
               )
             })}
