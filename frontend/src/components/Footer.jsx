@@ -23,7 +23,7 @@ export default function Footer() {
           <h2>Project</h2>
           <ul>
             <li><a href="https://github.com/anaydev29/DevIntel" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></li>
-            <li><a href="/docs" target="_blank" rel="noopener noreferrer">API documentation</a></li>
+            <li><a href="https://github.com/anaydev29/DevIntel#readme" target="_blank" rel="noopener noreferrer">API documentation</a></li>
             <li>Built by Anay Shivhare</li>
           </ul>
         </div>

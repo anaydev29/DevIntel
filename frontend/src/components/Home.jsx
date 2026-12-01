@@ -212,7 +212,7 @@ export default function Home({ data, onSelect }) {
           ))}
         </div>
         <ul className="di-legend">
-          {weights.map(([name, w, color]) => (
+          {weights.map(([name, , color]) => (
             <li key={name}><span className={`di-swatch ${color}`} />{name}</li>
           ))}
         </ul>

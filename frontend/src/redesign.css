@@ -261,3 +261,28 @@ html { scroll-behavior: smooth; }
 }
 
 .di-wseg.bg-ink { color: #fff; }
+
+/* Technology detail popup */
+dialog.di-dlg:not([open]) { display: none; }
+dialog.di-dlg::backdrop { background: rgba(14, 10, 26, .62); backdrop-filter: blur(2px); }
+dialog.di-dlg[open] { animation: di-dlg-in .2s cubic-bezier(.2, .9, .3, 1); }
+@keyframes di-dlg-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+.di-dlg-body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #ff4d9d #e6e0f8;
+}
+.di-dlg-body::-webkit-scrollbar { width: 12px; }
+.di-dlg-body::-webkit-scrollbar-track { background: #e6e0f8; border-left: 3px solid #000; }
+.di-dlg-body::-webkit-scrollbar-thumb { background: #ff4d9d; border: 3px solid #000; }
+.di-dlg-body::-webkit-scrollbar-thumb:hover { background: #4d79ff; }
+@media (max-width: 640px) {
+  dialog.di-dlg { width: calc(100% - 1rem); max-height: 94dvh; }
+}
+
+/* Readable % on the dark weight segment */
+.di-wseg.bg-ink { color: #fff; }
