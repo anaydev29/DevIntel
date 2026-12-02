@@ -37,7 +37,8 @@ WIKI_TITLES = {
     "php": "PHP", "ruby": "Ruby_(programming_language)", "csharp": "C_Sharp_(programming_language)",
     "scala": "Scala_(programming_language)", "dart": "Dart_(programming_language)", "r": "R_(programming_language)",
     "julia": "Julia_(programming_language)", "lua": "Lua", "haskell": "Haskell", "elixir": "Elixir_(programming_language)",
-    "zig": "Zig_(programming_language)", "laravel": "Laravel", "rails": "Ruby_on_Rails", "aspnet-core": "ASP.NET_Core",
+    "zig": "Zig_(programming_language)", "c": "C_(programming_language)", "shell": "Shell_script", "html-css": "HTML",
+    "laravel": "Laravel", "rails": "Ruby_on_Rails", "aspnet-core": "ASP.NET_Core",
     "express": "Express.js", "nestjs": "NestJS", "flutter": "Flutter_(software)", "react-native": "React_Native",
     "jquery": "JQuery", "bootstrap": "Bootstrap_(front-end_framework)", "pandas": "Pandas_(software)", "numpy": "NumPy",
     "scikit-learn": "Scikit-learn", "keras": "Keras", "jupyter": "Project_Jupyter", "huggingface": "Hugging_Face",
@@ -49,7 +50,6 @@ WIKI_TITLES = {
     "graphql": "GraphQL", "grpc": "GRPC", "webassembly": "WebAssembly", "webpack": "Webpack", "vite": "Vite_(software)",
     "vscode": "Visual_Studio_Code", "neovim": "Neovim", "postman": "Postman_(software)",
 }
-
 
 class WikipediaCollector(BaseCollector):
     source_name = "wikipedia"

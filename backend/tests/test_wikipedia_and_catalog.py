@@ -66,7 +66,7 @@ def test_technologies_without_a_title_are_skipped(db):
 
 def test_catalog_is_clean():
     slugs = [c[0] for c in CATALOG]
-    assert len(slugs) == len(set(slugs)) == 87
+    assert len(slugs) == len(set(slugs)) == 90
     owner = defaultdict(set)
     for slug, name, *_rest, aliases in CATALOG:
         for term in {clean(name), *map(clean, aliases)} - {slug}:

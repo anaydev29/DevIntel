@@ -84,7 +84,7 @@ def test_category_filter(client):
 def test_github_detection_and_merge(client):
     body = client.post("/skills/gap", json={"skills": ["react"], "github_username": "@someone"}).json()
     known = {k["slug"]: k for k in body["known"]}
-    assert set(known) == {"react", "python", "fastapi", "docker"}   # Rust fork and HTML ignored
+    assert set(known) == {"react", "python", "fastapi", "docker", "html-css"}   # Rust fork ignored
     assert known["python"]["source"] == "github" and known["python"]["repos"] == 2
     assert known["react"]["source"] == "manual"
     assert body["github"] == {"username": "someone", "repos_scanned": 3}
