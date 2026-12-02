@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TechnologyOut(BaseModel):
@@ -191,14 +191,14 @@ class SkillsOut(BaseModel):
 
 
 class CommentIn(BaseModel):
-    kind: str
-    ref: str
-    body: str
+    kind: str = Field(..., max_length=20)
+    ref: str = Field(..., max_length=200)
+    body: str = Field(..., min_length=1, max_length=5000)
     parent_id: int | None = None
 
 
 class CommentEdit(BaseModel):
-    body: str
+    body: str = Field(..., min_length=1, max_length=5000)
 
 
 class VoteIn(BaseModel):
@@ -206,7 +206,7 @@ class VoteIn(BaseModel):
 
 
 class ReportIn(BaseModel):
-    reason: str
+    reason: str = Field(..., min_length=3, max_length=300)
 
 
 class CommentAuthor(BaseModel):
@@ -260,11 +260,11 @@ class CaseOut(BaseModel):
 
 class ModActionIn(BaseModel):
     action: str            # restore / remove
-    note: str | None = None
+    note: str | None = Field(None, max_length=300)
 
 
 class BanIn(BaseModel):
-    reason: str | None = None
+    reason: str | None = Field(None, max_length=300)
 
 
 class RoleIn(BaseModel):
@@ -315,11 +315,10 @@ MeOut.model_rebuild()
 
 
 class TopicIn(BaseModel):
-    title: str
-    body: str
-    technology: str | None = None
+    title: str = Field(..., min_length=5, max_length=120)
+    body: str = Field(..., min_length=1, max_length=10000)
+    technology: str | None = Field(None, max_length=80)
     article_id: int | None = None
-
 
 class TopicTech(BaseModel):
     slug: str
