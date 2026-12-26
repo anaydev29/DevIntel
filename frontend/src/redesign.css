@@ -286,3 +286,5 @@ dialog.di-dlg[open] { animation: di-dlg-in .2s cubic-bezier(.2, .9, .3, 1); }
 
 /* Readable % on the dark weight segment */
 .di-wseg.bg-ink { color: #fff; }
+
+.di-logo img { display: inline-block; vertical-align: middle; margin-right: 8px; }

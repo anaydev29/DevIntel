@@ -22,7 +22,7 @@ export default function Nav({ path }) {
   return (
     <header className="di-nav">
       <div className="di-wrap di-nav__inner">
-        <Link to="/" className="di-logo" aria-label="DevIntel home">DevIntel</Link>
+        <Link to="/" className="di-logo" aria-label="DevIntel home"><img src="/logo-animated.svg" alt="" width="36" height="36" />DevIntel</Link>
         <nav className="di-links" aria-label="Main">{links}</nav>
         <AccountBar />
         <button
