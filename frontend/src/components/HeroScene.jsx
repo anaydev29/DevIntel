@@ -241,13 +241,13 @@ function build(canvas, host) {
     downPos.y = e.clientY
     lastPos.x = e.clientX
     lastPos.y = e.clientY
-    try { canvas.setPointerCapture(e.pointerId) } catch (_) {}
+    try { canvas.setPointerCapture(e.pointerId) } catch (_) {/* capture is optional */}
   }
 
   const onPointerUp = (e) => {
     if (isDragging) {
       isDragging = false
-      try { canvas.releasePointerCapture(e.pointerId) } catch (_) {}
+      try { canvas.releasePointerCapture(e.pointerId) } catch (_) {/* already released */}
       const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y)
       if (moved < 6) {
         boost = Math.min(boost + 2.4, 5)
