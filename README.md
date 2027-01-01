@@ -2,7 +2,7 @@
 
 **A developer intelligence and tech trend analysis platform.**
 
-DevIntel aggregates public data from GitHub, Stack Overflow, Hacker News, dev.to, npm, PyPI, Hugging Face, and Kaggle. It turns these signals into a transparent, weighted score and growth metric for 87+ technologies, helping developers answer the question: *"What should I learn next?"*
+DevIntel aggregates public data from GitHub, Stack Overflow, Hacker News, dev.to, npm, PyPI, Wikipedia, Hugging Face, and Kaggle. It turns these signals into a transparent, weighted score and growth metric for 90 technologies, helping developers answer the question: *"What should I learn next?"*
 
 ---
 
@@ -16,7 +16,7 @@ Developers trying to figure out what to learn have to check GitHub Trending, Sta
 |---|---|
 | **DevIntel Score** | A 0–100 score based on 8 weighted signals (SO questions, GitHub activity, HN demand, Wikipedia views, etc.), using percentile ranks so massive ecosystems don't flatten the curve. |
 | **"Taking Off" Flag** | Identifies emerging technologies by requiring cross-source agreement, a minimum growth rate, and a baseline score. |
-| **Backtest Engine** | Validates the "Taking Off" flag against historical data (7, 14, or 30-day horizons) to prove its predictive accuracy. |
+| **Backtest Engine** | Validates the "Taking Off" flag against historical data (7, 14, or 30-day horizons) to measure how often it was right. |
 | **Skill Gap Analyzer** | Connect your GitHub or manually select your stack. DevIntel recommends what to learn next based on market demand and co-occurrence data. |
 | **AI & Data Hub** | Dedicated tracking for Hugging Face (trending models/datasets) and Kaggle (hot notebooks/competitions). |
 | **Community & Moderation** | Discussion threads on every technology, article, and repo. Includes upvotes, reports, auto-hiding for spam, and a full moderator admin panel. |
@@ -42,18 +42,18 @@ GitHub Actions (daily)          Supabase PostgreSQL          Browser
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy, httpx, Authlib, SlowAPI (rate limiting) |
 | **Database** | PostgreSQL (Supabase) with Row-Level Security (RLS) enforced |
 | **Frontend** | React 19, Vite, Tailwind CSS 4, Three.js (3D interactive hero) |
-| **Automation** | GitHub Actions (daily pipeline with isolated testing) |
+| **Automation** | GitHub Actions (daily data pipeline, checks on every pull request) |
 
 ## Security & Performance
 
-- **Rate Limiting:** All public API endpoints are protected against spam (max 30 requests/min per IP).
+- **Rate Limiting:** The rankings and technology endpoints are limited to 30 requests/min per IP.
 - **Row-Level Security (RLS):** Enforced at the database level; the frontend never directly accesses the DB.
 - **Server-Side Caching:** Read-heavy endpoints (rankings, feeds) are cached to minimize database load.
 - **Zero Leaks:** API documentation (`/docs`) and frontend source maps are strictly disabled in production.
 
 ## Getting Started
 
-**Requirements:** Python 3.12+, Node.js 20+, and PostgreSQL (or SQLite for local dev).
+**Requirements:** Python 3.12+, Node.js 20.19+ or 22.12+, and PostgreSQL (or SQLite for local dev).
 
 ```bash
 git clone https://github.com/anaydev29/DevIntel.git
@@ -88,6 +88,14 @@ cd backend
 pytest -q                    # Runs against an in-memory SQLite database
 ```
 
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+These checks run automatically on every pull request to `main`.
+
 ## Deployment
 
 DevIntel is designed for single-server deployment. A `Dockerfile` is included in the repo root. It installs Python dependencies, builds the React frontend, and serves both via FastAPI.
@@ -95,7 +103,7 @@ DevIntel is designed for single-server deployment. A `Dockerfile` is included in
 To deploy on platforms like Render or Railway:
 
 1. Set `ENVIRONMENT=production` in your environment variables.
-2. Provide `DATABASE_URL` (use the Supabase Session Pooler), `SESSION_SECRET`, and `PUBLIC_BASE_URL`.
+2. Provide `DATABASE_URL` (use the Supabase Session Pooler), `SESSION_SECRET`, and `PUBLIC_BASE_URL`, and set `COOKIE_SECURE=true`.
 3. The platform will auto-detect the Dockerfile and build the image.
 
 ## Roadmap
@@ -113,7 +121,11 @@ To deploy on platforms like Render or Railway:
 
 ## Contributing
 
-Contributions, feedback, and feature requests are welcome. Feel free to open an issue or submit a pull request.
+Contributions, feedback, and feature requests are welcome. Read the [contributing guide](CONTRIBUTING.md) before you open an issue or a pull request.
+
+## Security
+
+Please don't report vulnerabilities in public issues. Follow the [security policy](SECURITY.md).
 
 ## About
 
