@@ -4,6 +4,7 @@ from functools import wraps
 
 # Global cache store: key -> (expiry_time, value)
 _store: dict = {}
+MAX_ENTRIES = 500  # query text is part of the key, so the cache must not grow without limit
 
 
 def clear_caches():
@@ -48,6 +49,8 @@ def cached(ttl: float | None = None):
                 return hit[1]
 
             result = func(*args, **kwargs)
+            if len(_store) >= MAX_ENTRIES:
+                _store.clear()
             _store[key] = (now + seconds, result)
             return result
         return wrapper

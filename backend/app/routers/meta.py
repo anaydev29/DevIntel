@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,7 +23,7 @@ def categories(db: Session = Depends(get_db)):
 
 @router.get("/pipeline/runs", response_model=list[PipelineRunOut])
 @cached()
-def pipeline_runs(limit: int = 20, db: Session = Depends(get_db)):
+def pipeline_runs(limit: int = Query(20, ge=1, le=100), db: Session = Depends(get_db)):
     """Data-freshness log: shows when each source was last collected and how it went."""
     runs = db.scalars(select(PipelineRun).order_by(PipelineRun.started_at.desc()).limit(limit)).all()
     return [PipelineRunOut(id=r.id, source=r.source.name, started_at=r.started_at,

@@ -1,10 +1,11 @@
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app import github_profile, skillgap
 from app.config import settings
 from app.database import get_db
+from app.limiter import limiter
 from app.normalize import resolve_technology
 from app.schemas import SkillGapOut, SkillGapRequest
 
@@ -20,7 +21,8 @@ def github_client():
 
 
 @router.post("/gap", response_model=SkillGapOut)
-def skill_gap(req: SkillGapRequest, db: Session = Depends(get_db), gh: httpx.Client = Depends(github_client)):
+@limiter.limit("5/minute;30/hour")   # each call can spend many GitHub API requests
+def skill_gap(request: Request, req: SkillGapRequest, db: Session = Depends(get_db), gh: httpx.Client = Depends(github_client)):
     """Which technologies to learn next, from skills the user picked and/or their public GitHub repos."""
     username = (req.github_username or "").strip().lstrip("@")
     if not req.skills and not username:
