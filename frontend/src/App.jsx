@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './redesign.css'
 import { loadDashboard } from './lib/api'
 import { Link } from './lib/router'
+import { parseHashRoute } from './lib/hash'
 import Nav from './components/Nav'
 import StatusStrip from './components/StatusStrip'
 import Footer from './components/Footer'
@@ -38,10 +39,8 @@ function useHash() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const raw = hash.replace(/^#\/?/, '')
-  const [p, q = ''] = raw.split('?')
-  const parts = p.split('/').filter(Boolean).map(decodeURIComponent)
-  return { parts, params: new URLSearchParams(q), path: '/' + parts.join('/') }
+  const { parts, query } = parseHashRoute(hash)
+  return { parts, params: new URLSearchParams(query), path: '/' + parts.join('/') }
 }
 
 export default function App() {

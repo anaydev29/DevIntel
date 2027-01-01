@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import { parseHashRoute } from './hash'
 
 // Tiny hash router, so pages have links that can be shared and bookmarked and that need no server setup:
 //   #/tech/python       a technology's own page
 //   #/topics            the list of topics        #/topics/new?tech=react&article=12&about=Title   (start a topic)
 //   #/topic/abc123      one topic
+//
+// Parsing is delegated to parseHashRoute, which decodes each segment safely so a
+// malformed percent-encoding (e.g. #/tech/%E0%A4%A) cannot throw URIError.
 export function parseRoute(hash = window.location.hash) {
-  const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
-  const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const { parts, query } = parseHashRoute(hash)
   const params = new URLSearchParams(query)
   if (parts[0] === 'tech' && parts[1]) return { name: 'tech', slug: parts[1] }
   if (parts[0] === 'topic' && parts[1]) return { name: 'topic', ref: parts[1] }
