@@ -1,57 +1,88 @@
+<div align="center">
+
+<img src="frontend/public/logo-animated.svg" alt="DevIntel logo" width="160">
+
 # DevIntel
 
-**A developer intelligence and tech trend analysis platform.**
+### What should you learn next? Let the data answer.
 
-DevIntel aggregates public data from GitHub, Stack Overflow, Hacker News, dev.to, npm, PyPI, Wikipedia, Hugging Face, and Kaggle. It turns these signals into a transparent, weighted score and growth metric for 90 technologies, helping developers answer the question: *"What should I learn next?"*
+[![Live site](https://img.shields.io/badge/Live-devintel.in-ff5ca8?style=for-the-badge)](https://devintel.in)
+[![License: MIT](https://img.shields.io/badge/License-MIT-ffe14d?style=for-the-badge)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-3ddc97?style=for-the-badge)](CONTRIBUTING.md)
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)
+
+[**Live demo**](https://devintel.in) · [Features](#-features) · [How the score works](#-how-the-score-works) · [Quick start](#-quick-start) · [Contribute](#-contributing)
+
+</div>
 
 ---
 
-## The Problem
+## 💡 Why DevIntel?
 
-Developers trying to figure out what to learn have to check GitHub Trending, Stack Overflow, Hacker News, and job boards separately. Each shows only one slice of the picture, and most only highlight what is *already* popular. DevIntel brings these signals together and highlights what is *growing fastest*.
+GitHub Trending, Stack Overflow, Hacker News and job posts each show **one slice** of the picture, and mostly what is *already* popular.
 
-## Core Features
+DevIntel pulls public data from **GitHub, Stack Overflow, Hacker News, dev.to, npm, PyPI, Wikipedia, Hugging Face and Kaggle**, tracks **90 technologies**, and highlights what is **growing fastest**.
 
-| Feature | Description |
-|---|---|
-| **DevIntel Score** | A 0–100 score based on 8 weighted signals (SO questions, GitHub activity, HN demand, Wikipedia views, etc.), using percentile ranks so massive ecosystems don't flatten the curve. |
-| **"Taking Off" Flag** | Identifies emerging technologies by requiring cross-source agreement, a minimum growth rate, and a baseline score. |
-| **Backtest Engine** | Validates the "Taking Off" flag against historical data (7, 14, or 30-day horizons) to measure how often it was right. |
-| **Skill Gap Analyzer** | Connect your GitHub or manually select your stack. DevIntel recommends what to learn next based on market demand and co-occurrence data. |
-| **AI & Data Hub** | Dedicated tracking for Hugging Face (trending models/datasets) and Kaggle (hot notebooks/competitions). |
-| **Community & Moderation** | Discussion threads on every technology, article, and repo. Includes upvotes, reports, auto-hiding for spam, and a full moderator admin panel. |
-| **Live Comparisons** | Side-by-side breakdown of any 2–3 technologies, including score history charts and raw signal comparisons. |
+## ✨ Features
 
-## Architecture
+| | Feature | What you get |
+|:-:|---|---|
+| 📊 | **DevIntel Score** | A transparent 0–100 score built from 8 weighted signals |
+| 🚀 | **Taking Off flag** | Spots rising technologies that more than one source agrees on |
+| 🧪 | **Backtest** | Checks how often past flags were right (7, 14 or 30 days) |
+| 🎯 | **Skill gap analyzer** | Suggests what to learn next from your skills or public GitHub repos |
+| ⚖️ | **Compare** | 2–3 technologies side by side, with score history |
+| 🤖 | **AI and data hub** | Trending Hugging Face and Kaggle items |
+| 💬 | **Community** | Discussions with votes, reports and moderation tools |
 
-```text
-GitHub Actions (daily)          Supabase PostgreSQL          Browser
-        |                              ^                       |
-        v                              |                       v
-  Python collectors  --->  metric_snapshots, articles,   React 19 + Tailwind 4
-  (9 sources)              trending_repos, ...                 ^
-        |                              ^                       |
-        v                              |                       |
-  Analysis step  ----------->  tech_scores  ------>  FastAPI (REST API)
+## 🧮 How the score works
+
+Each technology gets a **percentile rank** on every signal, so huge ecosystems don't flatten everyone else. The score is the weighted average of those ranks. If a signal is missing, the other weights are rebalanced.
+
+| Signal | Weight |
+|---|---:|
+| Stack Overflow questions (30 days) | 22% |
+| Hacker News job posts | 18% |
+| GitHub repositories | 13% |
+| Stars on top GitHub repositories | 13% |
+| Wikipedia page views (30 days) | 12% |
+| Hacker News stories (30 days) | 9% |
+| Stack Overflow questions (all time) | 8% |
+| Hacker News points (30 days) | 5% |
+
+<details>
+<summary><b>When is something "Taking Off"?</b></summary>
+
+<br>
+
+All of these must be true, with at least 7 days of history:
+
+- DevIntel Score of 20 or more
+- 30-day growth of at least 15%
+- At least 2 growth signals are positive
+- Growth is in the top 20% of technologies that pass the score bar
+
+</details>
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    A["GitHub Actions<br/>daily"] --> B["Python collectors"]
+    B --> C[("PostgreSQL<br/>Supabase")]
+    C --> D["Analysis<br/>scores and growth"]
+    D --> C
+    C --> E["FastAPI"]
+    E --> F["React 19 app"]
 ```
 
-## Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| **Backend** | Python 3.12, FastAPI, SQLAlchemy, httpx, Authlib, SlowAPI (rate limiting) |
-| **Database** | PostgreSQL (Supabase) with Row-Level Security (RLS) enforced |
-| **Frontend** | React 19, Vite, Tailwind CSS 4, Three.js (3D interactive hero) |
-| **Automation** | GitHub Actions (daily data pipeline, checks on every pull request) |
-
-## Security & Performance
-
-- **Rate Limiting:** The rankings and technology endpoints are limited to 30 requests/min per IP.
-- **Row-Level Security (RLS):** Enforced at the database level; the frontend never directly accesses the DB.
-- **Server-Side Caching:** Read-heavy endpoints (rankings, feeds) are cached to minimize database load.
-- **Zero Leaks:** API documentation (`/docs`) and frontend source maps are strictly disabled in production.
-
-## Getting Started
+## 🚀 Quick Start
 
 **Requirements:** Python 3.12+, Node.js 20.19+ or 22.12+, and PostgreSQL (or SQLite for local dev).
 
@@ -96,7 +127,14 @@ npm run build
 
 These checks run automatically on every pull request to `main`.
 
-## Deployment
+## 🛡️ Built to be safe
+
+- **Rate limits:** 30 requests/min per IP on rankings and technology endpoints; 5/min and 30/hour on the skill gap analyzer
+- **Row-Level Security** on PostgreSQL tables
+- **Caching** for read-heavy endpoints
+- **API docs and source maps off** in production
+
+## ☁️ Deployment
 
 DevIntel is designed for single-server deployment. A `Dockerfile` is included in the repo root. It installs Python dependencies, builds the React frontend, and serves both via FastAPI.
 
@@ -104,9 +142,10 @@ To deploy on platforms like Render or Railway:
 
 1. Set `ENVIRONMENT=production` in your environment variables.
 2. Provide `DATABASE_URL` (use the Supabase Session Pooler), `SESSION_SECRET`, and `PUBLIC_BASE_URL`, and set `COOKIE_SECURE=true`.
-3. The platform will auto-detect the Dockerfile and build the image.
+3. Behind a reverse proxy, set `TRUSTED_PROXY_HOPS` (usually `1`) so rate limits see each visitor's IP.
+4. The platform will auto-detect the Dockerfile and build the image.
 
-## Roadmap
+## 🗺️ Roadmap
 
 - [x] Multi-source daily data pipeline with GitHub Actions
 - [x] DevIntel Score, 30-day growth, and "Taking Off" emerging flag
@@ -119,18 +158,24 @@ To deploy on platforms like Render or Railway:
 - [ ] Fine-tune "Taking Off" thresholds as 60+ days of historical data accumulates
 - [ ] Add Reddit and State of JS survey data sources
 
-## Contributing
+## 🤝 Contributing
 
 Contributions, feedback, and feature requests are welcome. Read the [contributing guide](CONTRIBUTING.md) before you open an issue or a pull request.
 
-## Security
+## 🔐 Security
 
 Please don't report vulnerabilities in public issues. Follow the [security policy](SECURITY.md).
 
-## About
+## 👨‍💻 About
 
 Built by **Anay Shivhare** — [GitHub: @anaydev29](https://github.com/anaydev29)
 
-## License
+## 📄 License
 
 Released under the [MIT License](LICENSE).
+
+<div align="center">
+
+**If DevIntel helps you, give it a ⭐**
+
+</div>
