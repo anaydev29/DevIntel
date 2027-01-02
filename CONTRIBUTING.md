@@ -17,7 +17,6 @@ Thanks for helping out. Bug reports, ideas and pull requests are all welcome.
 
 - Pull requests from people who aren't assigned to the linked issue may be closed.
 - For something with no issue yet, open one first.
-- One issue at a time per person.
 - If there is no update for 7 days, the issue may be given to someone else.
 
 ## Set up the project
