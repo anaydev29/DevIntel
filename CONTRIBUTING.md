@@ -6,7 +6,18 @@ Thanks for helping out. Bug reports, ideas and pull requests are all welcome.
 
 - Search the existing issues first.
 - For a new feature or a large change, open an issue and agree on the approach before writing code.
-- To work on an existing issue, comment on it so two people don't do the same work.
+
+## Claim an issue first
+
+**Comment, get assigned, then open a pull request.**
+
+1. Comment on the issue and say how you plan to solve it.
+2. Wait for the maintainer to assign it to you.
+3. Only then start work and open a pull request that links the issue.
+
+- Pull requests from people who aren't assigned to the linked issue may be closed.
+- For something with no issue yet, open one first.
+- If there is no update for 7 days, the issue may be given to someone else.
 
 ## Set up the project
 
